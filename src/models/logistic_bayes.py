@@ -69,13 +69,22 @@ class LogisticBayesModel:
         return self
     
     def predict_proba(self, data):
-        if self.w_mean_ is None:
+        if self.samples_ is None:
             raise RuntimeError("You must train the model using .fit() before predicting.")
-        z = self.intercept_[0] + np.dot(data, self.coef_.ravel())
-        p1 = sigmoid(z)
-        p0 = 1 - p1
-        return np.column_stack([p0, p1])
+        data = np.asarray(data)
+        X_aug = np.hstack([np.ones((data.shape[0], 1)), data])
+        z = X_aug @ self.samples_.T
+        return sigmoid(z)
     
     def predict(self, data, threshold=0.5):
-        probs = self.predict_proba(data)[:, 1]
-        return (probs >= threshold).astype(int)
+        p1_samples = self.predict_proba_samples(data)
+        p1 = p1_samples.mean(axis=1)
+        p0 = 1.0 - p1
+        probs = np.column_stack([p0, p1])
+    
+        if not return_ci:
+            return probs
+    
+        lower = np.quantile(p1_samples, alpha / 2, axis=1)
+        upper = np.quantile(p1_samples, 1 - alpha / 2, axis=1)
+        return probs, (lower, upper)
