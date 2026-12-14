@@ -24,7 +24,7 @@ class LogisticBayesModel:
         self.coef_ = None
         self.intercept_ = None
 
-    def fit(self, X, y, iterations=10000, burn_in=1000, proposal_width=0.1, use_lr_init=False):
+    def fit(self, X, y, iterations=10000, burn_in=0.05, proposal_width=0.1, use_lr_init=False):
 
         if use_lr_init:
             # Initialization using standard logistic regression
